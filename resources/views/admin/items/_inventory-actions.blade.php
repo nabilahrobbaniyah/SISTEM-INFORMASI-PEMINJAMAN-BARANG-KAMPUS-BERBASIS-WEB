@@ -1,7 +1,5 @@
 
-{{-- =========================================================
-     1. CATAT PERUBAHAN STOK — ADMIN SAJA
-========================================================= --}}
+{{--1. CATAT PERUBAHAN STOK — ADMIN SAJA--}}
 @if (auth()->user()->isAdmin())
     <div class="card mt-3 mb-4">
         <div class="card-header fw-semibold">
@@ -11,9 +9,7 @@
 
         <div class="card-body">
             <p class="text-muted small">
-                Gunakan bagian ini untuk mencatat penambahan, pengurangan,
-                koreksi, atau penghapusan stok. Setiap transaksi harus
-                disertai alasan yang jelas.
+                Gunakan bagian ini untuk mencatat perubahan stok
             </p>
 
             <form method="POST"
@@ -120,10 +116,7 @@
 @endif
 
 
-{{-- =========================================================
-     2. TINDAKAN LAINNYA
-     Melaporkan kerusakan dan mencatat barang ditemukan
-========================================================= --}}
+{{--2. TINDAKAN LAINNYA Melaporkan kerusakan dan mencatat barang ditemukan--}}
 <h2 class="h5 mb-3">
     Tindakan Inventaris: {{ $item->name }}
 </h2>
@@ -286,23 +279,18 @@
 </div>
 
 
-{{-- =========================================================
-     3. TINDAK LANJUT KERUSAKAN
-     Rusak ringan: mulai perbaikan
-     Rusak berat: mulai perbaikan atau usulkan penghapusan
-========================================================= --}}
+{{--3. TINDAK LANJUT KERUSAKAN--}}
 
 @if ($item->light_damage_quantity > 0)
     <div class="card mb-4">
         <div class="card-header fw-semibold">
             <i class="bi bi-wrench-adjustable me-1"></i>
-            Mulai Perbaikan Barang Rusak Ringan
+            dalam Perbaikan Barang Rusak Ringan
         </div>
 
         <div class="card-body">
             <p class="text-muted small">
-                Unit yang mulai diperbaiki berpindah ke status perbaikan.
-                Unit tersebut belum boleh dihitung sebagai siap dipinjam.
+                Unit yang mulai diperbaiki berpindah ke status perbaikan
             </p>
 
             <form method="POST"
@@ -324,7 +312,7 @@
                 </div>
 
                 <div class="col-md-4">
-                    <label class="form-label">Waktu mulai perbaikan</label>
+                    <label class="form-label">mulai dalam perbaikan</label>
                     <input type="datetime-local"
                            name="started_at"
                            value="{{ now()->format('Y-m-d\TH:i') }}"
@@ -437,7 +425,7 @@
                             <h3 class="h6 text-danger">Usulkan Penghapusan</h3>
                             <p class="small text-muted">
                                 Ajukan jika barang tidak layak atau tidak ekonomis
-                                untuk diperbaiki. Stok tidak boleh dihapus sebelum disetujui.
+                                untuk diperbaiki
                             </p>
 
                             <form method="POST"
@@ -489,10 +477,7 @@
 @endif
 
 
-{{-- =========================================================
-     4. PEMERIKSAAN AKHIR
-     Satu bagian visual, dua form dengan route berbeda
-========================================================= --}}
+{{--4. PEMERIKSAAN AKHIR Satu bagian visual, dua form dengan route berbeda--}}
 
 @if ($item->inspection_quantity > 0 || $item->repair_quantity > 0)
     <div class="card mb-4 border-primary">
@@ -504,7 +489,7 @@
         <div class="card-body">
             <p class="text-muted small">
                 Periksa barang yang baru ditemukan atau yang telah selesai
-                diperbaiki. Barang hanya boleh kembali tersedia setelah
+                diperbaiki, hanya boleh kembali tersedia setelah
                 hasil pemeriksaan dan transisi stok berhasil dicatat.
             </p>
 
@@ -647,10 +632,7 @@
 @endif
 
 
-{{-- =========================================================
-     5. RIWAYAT USULAN PENGHAPUSAN
-     Diletakkan paling bawah agar mudah ditelusuri
-========================================================= --}}
+{{--5. RIWAYAT USULAN PENGHAPUSAN Diletakkan paling bawah agar mudah ditelusuri--}}
 
 @if ($item->disposalProposals->isNotEmpty())
     <div class="card mb-4">
@@ -746,9 +728,7 @@
 @endif
 
 
-{{-- =========================================================
-     6. JAVASCRIPT — FORM PERUBAHAN STOK ADMIN
-========================================================= --}}
+{{--6. JAVASCRIPT — FORM PERUBAHAN STOK ADMIN--}}
 @push('scripts')
     @if (auth()->user()->isAdmin())
         <script>
