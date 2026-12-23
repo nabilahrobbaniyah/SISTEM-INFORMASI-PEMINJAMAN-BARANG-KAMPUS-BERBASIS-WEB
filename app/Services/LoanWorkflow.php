@@ -73,7 +73,7 @@ class LoanWorkflow
             $shortages = $this->shortages($data['items'], $data['loan_date'], $data['due_date']);
 
             if ($shortages) {
-                throw new RuntimeException('Ketersediaan barang berubah. '.implode(' ', $shortages));
+                throw new RuntimeException('Ketersediaan barang berubah. ' . implode(' ', $shortages));
             }
 
             $loan = Loan::create([
@@ -138,7 +138,7 @@ class LoanWorkflow
             // Kunci baris barang agar dua persetujuan bersamaan tidak melebihi stok.
             Item::whereIn('id', $loan->details->pluck('item_id'))->lockForUpdate()->get();
 
-            $rows = $loan->details->map(fn ($d) => ['item_id' => $d->item_id, 'quantity' => $d->quantity])->all();
+            $rows = $loan->details->map(fn($d) => ['item_id' => $d->item_id, 'quantity' => $d->quantity])->all();
             $kurang = $this->shortages(
                 $rows,
                 $loan->loan_date->toDateString(),
@@ -147,7 +147,7 @@ class LoanWorkflow
             );
 
             if ($kurang) {
-                throw new RuntimeException('Tidak dapat disetujui. '.implode(' ', $kurang));
+                throw new RuntimeException('Tidak dapat disetujui. ' . implode(' ', $kurang));
             }
 
             $loan->update([
@@ -288,8 +288,10 @@ class LoanWorkflow
                 $lost = (int) ($input['lost_quantity'] ?? 0);
                 $checked = $good + $lightDamage + $heavyDamage + $lost;
 
-                if (min($good, $lightDamage, $heavyDamage, $lost) < 0
-                    || $checked > $detail->outstandingQuantity()) {
+                if (
+                    min($good, $lightDamage, $heavyDamage, $lost) < 0
+                    || $checked > $detail->outstandingQuantity()
+                ) {
                     throw new RuntimeException("Jumlah kondisi {$detail->item->name} tidak boleh melebihi sisa {$detail->outstandingQuantity()} unit yang belum kembali.");
                 }
 
@@ -330,12 +332,14 @@ class LoanWorkflow
                     throw new RuntimeException("Jumlah stok layak {$item->name} tidak konsisten setelah pengembalian.");
                 }
 
-                foreach ([
-                    'returned_good' => [$good, 'tersedia', 'Barang kembali dalam kondisi baik.'],
-                    'light_damage_reported' => [$lightDamage, 'rusak ringan', 'Rusak ringan. menunggu penjadwalan perbaikan.'],
-                    'heavy_damage_reported' => [$heavyDamage, 'rusak berat', 'Rusak berat. tidak dapat dipinjam.'],
-                    'lost_reported' => [$lost, 'hilang', (string) ($input['note'] ?? 'Kehilangan dicatat saat pengembalian.')],
-                ] as $action => [$quantity, $targetState, $description]) {
+                foreach (
+                    [
+                        'returned_good' => [$good, 'tersedia', 'Barang kembali dalam kondisi baik.'],
+                        'light_damage_reported' => [$lightDamage, 'rusak ringan', 'Rusak ringan. menunggu penjadwalan perbaikan.'],
+                        'heavy_damage_reported' => [$heavyDamage, 'rusak berat', 'Rusak berat. tidak dapat dipinjam.'],
+                        'lost_reported' => [$lost, 'hilang', (string) ($input['note'] ?? 'Kehilangan dicatat saat pengembalian.')],
+                    ] as $action => [$quantity, $targetState, $description]
+                ) {
                     if ($quantity > 0) {
                         InventoryEvent::create([
                             'item_id' => $item->id,
@@ -360,7 +364,7 @@ class LoanWorkflow
                 throw new RuntimeException('Masukkan jumlah barang yang benar-benar diterima untuk diperiksa.');
             }
 
-            $complete = $loan->details->every(fn (LoanDetail $detail) => $detail->returnedQuantity() >= $detail->quantity);
+            $complete = $loan->details->every(fn(LoanDetail $detail) => $detail->returnedQuantity() >= $detail->quantity);
             $loan->update([
                 'status' => $complete ? 'dikembalikan' : 'dipinjam',
                 'returned_to' => $staff->id,
@@ -526,8 +530,7 @@ class LoanWorkflow
         ?string $evidencePath,
         Carbon $startedAt,
         string $sourceCondition = 'rusak ringan'
-    ): void
-    {
+    ): void {
         if (! in_array($sourceCondition, ['rusak ringan', 'rusak berat'], true)) {
             throw new RuntimeException('Pilih kondisi rusak ringan atau rusak berat.');
         }
@@ -802,8 +805,10 @@ class LoanWorkflow
             } elseif ($action === 'pengurangan') {
                 $futureReservations = $item->maximumReservedFrom(now()->toDateString());
 
-                if ($quantity > $item->available_quantity
-                    || $item->total_quantity - $quantity < $futureReservations) {
+                if (
+                    $quantity > $item->available_quantity
+                    || $item->total_quantity - $quantity < $futureReservations
+                ) {
                     throw new RuntimeException('Pengurangan melebihi stok tersedia atau akan melanggar reservasi peminjaman.');
                 }
 
@@ -825,8 +830,10 @@ class LoanWorkflow
                 if (! $column || $quantity > $item->{$column}) {
                     throw new RuntimeException('Jumlah penghapusan melebihi barang pada status yang dipilih.');
                 }
-                if ($sourceState === 'rusak berat'
-                    && $quantity > $item->heavy_damage_quantity - $this->pendingDisposalQuantity($item)) {
+                if (
+                    $sourceState === 'rusak berat'
+                    && $quantity > $item->heavy_damage_quantity - $this->pendingDisposalQuantity($item)
+                ) {
                     throw new RuntimeException('Sebagian barang rusak berat telah dicadangkan oleh usulan penghapusan yang menunggu persetujuan.');
                 }
                 if ($sourceState === 'tersedia') {
@@ -922,7 +929,7 @@ class LoanWorkflow
             'rusak ringan' => $light,
             'rusak berat' => $heavy,
             'hilang' => $lost,
-        ])->filter(fn (int $quantity) => $quantity > 0)->keys();
+        ])->filter(fn(int $quantity) => $quantity > 0)->keys();
 
         return $conditions->count() === 1 ? $conditions->first() : 'campuran';
     }

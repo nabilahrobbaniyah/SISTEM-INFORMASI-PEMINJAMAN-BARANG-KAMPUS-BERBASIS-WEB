@@ -34,11 +34,11 @@ class LoanController extends Controller
             ->when($status === 'terlambat', function ($query) {
                 $query->where('status', 'dipinjam')->whereDate('due_date', '<', now()->toDateString());
             })
-            ->when($status && $status !== 'terlambat', fn ($query) => $query->where('status', $status))
+            ->when($status && $status !== 'terlambat', fn($query) => $query->where('status', $status))
             ->when($search, function ($query, $value) {
                 $query->where(function ($w) use ($value) {
                     $w->where('loan_code', 'like', "%{$value}%")
-                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$value}%"));
+                        ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$value}%"));
                 });
             });
 
@@ -94,7 +94,7 @@ class LoanController extends Controller
 
     public function approve(Loan $loan): RedirectResponse
     {
-        return $this->run(fn () => $this->workflow->approve($loan, auth()->user()), 'Pengajuan disetujui.');
+        return $this->run(fn() => $this->workflow->approve($loan, auth()->user()), 'Pengajuan disetujui.');
     }
 
     public function reject(Request $request, Loan $loan): RedirectResponse
@@ -110,14 +110,14 @@ class LoanController extends Controller
         $reason = $data['reason_code'] === 'lainnya' ? $data['custom_reason'] : $data['reason_code'];
 
         return $this->run(
-            fn () => $this->workflow->reject($loan, auth()->user(), $reason),
+            fn() => $this->workflow->reject($loan, auth()->user(), $reason),
             'Pengajuan ditolak.'
         );
     }
 
     public function handover(Loan $loan): RedirectResponse
     {
-        return $this->run(fn () => $this->workflow->handover($loan, auth()->user()), 'Serah terima barang dicatat.');
+        return $this->run(fn() => $this->workflow->handover($loan, auth()->user()), 'Serah terima barang dicatat.');
     }
 
     public function returnItems(Request $request, Loan $loan): RedirectResponse

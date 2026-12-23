@@ -105,7 +105,7 @@ class Item extends Model
     public function checkedOutQuantity(): int
     {
         return (int) $this->loanDetails()
-            ->whereHas('loan', fn ($loan) => $loan->where('status', 'dipinjam'))
+            ->whereHas('loan', fn($loan) => $loan->where('status', 'dipinjam'))
             ->sum(DB::raw('quantity - returned_good_quantity - returned_light_damage_quantity - returned_heavy_damage_quantity - returned_lost_quantity'));
     }
 

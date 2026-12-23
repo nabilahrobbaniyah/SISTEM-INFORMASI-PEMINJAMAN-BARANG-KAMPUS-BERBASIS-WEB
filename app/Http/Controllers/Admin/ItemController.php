@@ -33,9 +33,9 @@ class ItemController extends Controller
                         ->orWhere('item_code', 'like', "%{$value}%");
                 });
             })
-            ->when($categoryId, fn ($query, $value) => $query->where('category_id', $value))
-            ->when($status === 'aktif', fn ($query) => $query->where('is_active', true))
-            ->when($status === 'nonaktif', fn ($query) => $query->where('is_active', false))
+            ->when($categoryId, fn($query, $value) => $query->where('category_id', $value))
+            ->when($status === 'aktif', fn($query) => $query->where('is_active', true))
+            ->when($status === 'nonaktif', fn($query) => $query->where('is_active', false))
             ->orderBy('name')
             ->paginate(10)
             ->withQueryString();
@@ -425,7 +425,12 @@ class ItemController extends Controller
             'action' => ['required', Rule::in(['penambahan', 'pengurangan', 'koreksi', 'penghapusan'])],
             'quantity' => ['required', 'integer', 'min:0'],
             'source_state' => ['required_if:action,penghapusan', 'nullable', Rule::in([
-                'tersedia', 'rusak ringan', 'pemeriksaan', 'perbaikan', 'rusak berat', 'hilang',
+                'tersedia',
+                'rusak ringan',
+                'pemeriksaan',
+                'perbaikan',
+                'rusak berat',
+                'hilang',
             ])],
             'reason' => ['nullable', 'string', 'max:2000'],
         ]);
@@ -456,7 +461,7 @@ class ItemController extends Controller
 
         $item->update(['is_active' => ! $item->is_active]);
 
-        AuditLog::record('barang', ($item->is_active ? 'Mengaktifkan' : 'Menonaktifkan')." barang {$item->item_code}.");
+        AuditLog::record('barang', ($item->is_active ? 'Mengaktifkan' : 'Menonaktifkan') . " barang {$item->item_code}.");
 
         $pesan = $item->is_active ? 'Barang diaktifkan kembali.' : 'Barang dinonaktifkan.';
 

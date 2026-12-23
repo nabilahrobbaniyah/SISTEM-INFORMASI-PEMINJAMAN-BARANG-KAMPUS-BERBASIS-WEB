@@ -46,13 +46,13 @@ class ReportController extends Controller
                     $loan->loan_date->format('d/m/Y'),
                     $loan->due_date->format('d/m/Y'),
                     $this->csvCell($loan->statusLabel()),
-                    $this->csvCell($loan->details->map(fn ($d) => $d->item->name.' x'.$d->quantity)->implode('; ')),
+                    $this->csvCell($loan->details->map(fn($d) => $d->item->name . ' x' . $d->quantity)->implode('; ')),
                     $loan->returned_at?->format('d/m/Y H:i'),
                 ]);
             }
 
             fclose($out);
-        }, 'laporan-peminjaman-'.now()->format('Ymd').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'laporan-peminjaman-' . now()->format('Ymd') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     private function query(Request $request)
@@ -60,9 +60,9 @@ class ReportController extends Controller
         $filters = $this->filters($request);
 
         return Loan::with(['user', 'details.item'])
-            ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
-            ->when($filters['from'] ?? null, fn ($q, $v) => $q->whereDate('loan_date', '>=', $v))
-            ->when($filters['to'] ?? null, fn ($q, $v) => $q->whereDate('loan_date', '<=', $v))
+            ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
+            ->when($filters['from'] ?? null, fn($q, $v) => $q->whereDate('loan_date', '>=', $v))
+            ->when($filters['to'] ?? null, fn($q, $v) => $q->whereDate('loan_date', '<=', $v))
             ->orderBy('loan_date', 'desc');
     }
 
@@ -106,7 +106,7 @@ class ReportController extends Controller
         $value ??= '';
 
         return preg_match('/^[\t\r\n ]*[=+\-@]/u', $value) === 1
-            ? "'".$value
+            ? "'" . $value
             : $value;
     }
 }

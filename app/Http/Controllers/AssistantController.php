@@ -12,9 +12,7 @@ use Illuminate\View\View;
 
 class AssistantController extends Controller
 {
-    public function __construct(private AvailabilityAssistant $assistant)
-    {
-    }
+    public function __construct(private AvailabilityAssistant $assistant) {}
 
     public function index(): View
     {
@@ -41,7 +39,7 @@ class AssistantController extends Controller
             'question.max' => 'Pertanyaan terlalu panjang (maksimal 300 karakter).',
         ]);
 
-        $limiterKey = 'assistant:user:'.$request->user()->id;
+        $limiterKey = 'assistant:user:' . $request->user()->id;
 
         if (RateLimiter::tooManyAttempts($limiterKey, 20)) {
             return response()->json([

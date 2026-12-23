@@ -42,11 +42,11 @@ class DashboardController extends Controller
             ->groupBy('status')
             ->pluck('total', 'status');
         $statusDistribution = collect(Loan::STATUS_LABELS)
-            ->map(fn ($label, $status) => ['label' => $label, 'total' => (int) ($statusCounts[$status] ?? 0)])
+            ->map(fn($label, $status) => ['label' => $label, 'total' => (int) ($statusCounts[$status] ?? 0)])
             ->values();
         $mostBorrowedItems = LoanDetail::query()
             ->selectRaw('item_id, SUM(quantity) as loaned_quantity')
-            ->whereHas('loan', fn ($query) => $query->whereIn('status', ['dipinjam', 'dikembalikan']))
+            ->whereHas('loan', fn($query) => $query->whereIn('status', ['dipinjam', 'dikembalikan']))
             ->with('item')
             ->groupBy('item_id')
             ->orderByDesc('loaned_quantity')
@@ -90,7 +90,7 @@ class DashboardController extends Controller
                 'months' => $months->pluck('label')->all(),
                 'loans' => $months->pluck('loans')->all(),
                 'overdue' => $months->pluck('overdue')->all(),
-                'popularItems' => $mostBorrowedItems->map(fn ($detail) => [
+                'popularItems' => $mostBorrowedItems->map(fn($detail) => [
                     'name' => $detail->item->name,
                     'quantity' => (int) $detail->loaned_quantity,
                 ])->all(),

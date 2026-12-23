@@ -51,7 +51,7 @@ class AdminLoanRejectionTest extends TestCase
     private function createLoan(User $borrower, string $status = 'menunggu'): Loan
     {
         return Loan::create([
-            'loan_code' => 'PJM-REJECT-'.strtoupper(substr(md5((string) microtime()), 0, 6)),
+            'loan_code' => 'PJM-REJECT-' . strtoupper(substr(md5((string) microtime()), 0, 6)),
             'user_id' => $borrower->id,
             'purpose' => 'Peminjaman barang',
             'loan_date' => now()->addDay()->toDateString(),

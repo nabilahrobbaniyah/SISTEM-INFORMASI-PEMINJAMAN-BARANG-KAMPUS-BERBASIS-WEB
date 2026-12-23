@@ -32,7 +32,7 @@ class UserController extends Controller
                         ->orWhere('identity_number', 'like', "%{$value}%");
                 });
             })
-            ->when($role, fn ($query, $value) => $query->where('role', $value))
+            ->when($role, fn($query, $value) => $query->where('role', $value))
             ->orderBy('name')
             ->paginate(10)
             ->withQueryString();
@@ -186,8 +186,10 @@ class UserController extends Controller
             $target = User::query()->lockForUpdate()->findOrFail($user->id);
             $oldRole = $target->role;
 
-            if ($target->role === 'admin' && $target->is_active && $data['role'] !== 'admin'
-                && $adminUsers->where('is_active', true)->count() <= 1) {
+            if (
+                $target->role === 'admin' && $target->is_active && $data['role'] !== 'admin'
+                && $adminUsers->where('is_active', true)->count() <= 1
+            ) {
                 return false;
             }
 
@@ -255,7 +257,7 @@ class UserController extends Controller
         }
 
         $user->is_active = $active;
-        AuditLog::record('pengguna', ($active ? 'Mengaktifkan' : 'Menonaktifkan')." akun {$user->email}.");
+        AuditLog::record('pengguna', ($active ? 'Mengaktifkan' : 'Menonaktifkan') . " akun {$user->email}.");
 
         return back()->with('success', $active ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.');
     }

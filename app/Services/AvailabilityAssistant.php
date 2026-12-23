@@ -36,7 +36,7 @@ TXT;
         $parsed = AssistantParser::analyze($question, $today);
 
         $items = Item::with('category')->where('is_active', true)->orderBy('name')->get();
-        $rows = $items->map(fn (Item $i) => [
+        $rows = $items->map(fn(Item $i) => [
             'id' => $i->id,
             'name' => $i->name,
             'code' => $i->item_code,
@@ -73,10 +73,10 @@ TXT;
         $endStr = $end->format('Y-m-d');
         $period = $startStr === $endStr
             ? $start->format('d/m/Y')
-            : $start->format('d/m/Y').' - '.$end->format('d/m/Y');
+            : $start->format('d/m/Y') . ' - ' . $end->format('d/m/Y');
 
         $targets = $matchedIds
-            ? $items->whereIn('id', $matchedIds)->sortBy(fn (Item $i) => array_search($i->id, $matchedIds))->values()
+            ? $items->whereIn('id', $matchedIds)->sortBy(fn(Item $i) => array_search($i->id, $matchedIds))->values()
             : $items->values();
 
         $max = (int) config('assistant.max_items', 15);
@@ -104,7 +104,7 @@ TXT;
                     : ", tidak cukup untuk {$parsed['quantity']} unit yang kamu butuhkan";
             }
 
-            $lines[] = $line.'.';
+            $lines[] = $line . '.';
             $facts[] = "{$item->name} ({$item->item_code}): tersedia {$available} dari {$item->total_quantity} unit";
 
             if ($user->role === 'peminjam' && $available > 0 && count($links) < 5 && count($matchedIds) > 0) {
@@ -122,9 +122,9 @@ TXT;
         $header = "Ketersediaan untuk {$period}:";
         $note = $parsed['found'] ? '' : "\n(Kamu tidak menyebut tanggal, jadi saya cek untuk hari ini.)";
         $footer = "\nPengajuan baru dialokasikan setelah disetujui petugas."
-            .($truncated ? "\nHanya {$max} barang pertama yang ditampilkan. Sebutkan nama barangnya untuk hasil yang lebih spesifik." : '');
+            . ($truncated ? "\nHanya {$max} barang pertama yang ditampilkan. Sebutkan nama barangnya untuk hasil yang lebih spesifik." : '');
 
-        $ruleAnswer = $header.$note."\n".implode("\n", $lines).$footer;
+        $ruleAnswer = $header . $note . "\n" . implode("\n", $lines) . $footer;
 
         $llm = $this->llm($period, $facts);
 
@@ -145,7 +145,7 @@ TXT;
         }
 
         $prompt = "Susun jawaban singkat dalam bahasa Indonesia berdasarkan data ketersediaan berikut.\n"
-            ."Periode yang dicek: {$period}\n\nDATA:\n- ".implode("\n- ", $facts);
+            . "Periode yang dicek: {$period}\n\nDATA:\n- " . implode("\n- ", $facts);
 
         try {
             $response = Http::withHeaders([
@@ -185,9 +185,9 @@ TXT;
     private function helpText(): string
     {
         return "Halo! Saya asisten ketersediaan barang kampus. Saya bisa membantu:\n"
-            ."- Mengecek ketersediaan barang pada tanggal tertentu\n"
-            ."- Menjelaskan cara meminjam barang\n\n"
-            .'Contoh: "Apakah proyektor tersedia besok?" atau "Kamera tanggal 12 Oktober sampai 14 Oktober".';
+            . "- Mengecek ketersediaan barang pada tanggal tertentu\n"
+            . "- Menjelaskan cara meminjam barang\n\n"
+            . 'Contoh: "Apakah proyektor tersedia besok?" atau "Kamera tanggal 12 Oktober sampai 14 Oktober".';
     }
 
     private function procedureText(): string
@@ -195,17 +195,17 @@ TXT;
         $max = Loan::MAX_DAYS;
 
         return "Cara meminjam barang:\n"
-            ."1. Cari barang di menu Katalog Barang, lalu cek ketersediaannya pada tanggal yang kamu mau.\n"
-            ."2. Buka Ajukan Peminjaman, pilih barang, jumlah, tanggal pinjam dan kembali, lalu isi keperluan.\n"
-            ."3. Tunggu persetujuan petugas. Kamu akan mendapat notifikasi.\n"
-            ."4. Setelah disetujui, ambil barang ke petugas pada tanggal pinjam untuk serah terima.\n"
-            ."5. Kembalikan barang paling lambat pada batas kembali. Lama peminjaman maksimal {$max} hari.";
+            . "1. Cari barang di menu Katalog Barang, lalu cek ketersediaannya pada tanggal yang kamu mau.\n"
+            . "2. Buka Ajukan Peminjaman, pilih barang, jumlah, tanggal pinjam dan kembali, lalu isi keperluan.\n"
+            . "3. Tunggu persetujuan petugas. Kamu akan mendapat notifikasi.\n"
+            . "4. Setelah disetujui, ambil barang ke petugas pada tanggal pinjam untuk serah terima.\n"
+            . "5. Kembalikan barang paling lambat pada batas kembali. Lama peminjaman maksimal {$max} hari.";
     }
 
     private function unknownText(): string
     {
         return "Maaf, saya hanya bisa membantu informasi ketersediaan barang dan cara meminjam.\n"
-            .'Coba tanyakan, misalnya: "Apakah proyektor tersedia besok?" atau "Barang apa saja yang tersedia hari ini?". '
-            .'Untuk status peminjamanmu, buka menu Peminjaman Saya.';
+            . 'Coba tanyakan, misalnya: "Apakah proyektor tersedia besok?" atau "Barang apa saja yang tersedia hari ini?". '
+            . 'Untuk status peminjamanmu, buka menu Peminjaman Saya.';
     }
 }

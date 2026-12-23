@@ -61,7 +61,7 @@ class Loan extends Model
 
     public static function generateCode(): string
     {
-        return 'PJM-'.now()->format('ymd').'-'.strtoupper(Str::random(4));
+        return 'PJM-' . now()->format('ymd') . '-' . strtoupper(Str::random(4));
     }
 
     public function user(): BelongsTo

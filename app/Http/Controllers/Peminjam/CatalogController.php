@@ -36,7 +36,7 @@ class CatalogController extends Controller
                         ->orWhere('item_code', 'like', "%{$value}%");
                 });
             })
-            ->when($categoryId, fn ($query, $value) => $query->where('category_id', $value))
+            ->when($categoryId, fn($query, $value) => $query->where('category_id', $value))
             ->orderBy('name')
             ->paginate(12)
             ->withQueryString();

@@ -18,10 +18,10 @@ class AuditLogController extends Controller
             ->when($search, function ($query, $value) {
                 $query->where(function ($w) use ($value) {
                     $w->where('description', 'like', "%{$value}%")
-                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$value}%"));
+                        ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$value}%"));
                 });
             })
-            ->when($action, fn ($query, $value) => $query->where('action', $value))
+            ->when($action, fn($query, $value) => $query->where('action', $value))
             ->latest()
             ->paginate(20)
             ->withQueryString();

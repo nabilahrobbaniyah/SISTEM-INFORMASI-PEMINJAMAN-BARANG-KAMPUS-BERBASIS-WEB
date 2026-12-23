@@ -26,7 +26,7 @@ class LoanController extends Controller
 
         $query = Loan::with('details')
             ->where('user_id', auth()->id())
-            ->when($status, fn ($query, $value) => $query->where('status', $value));
+            ->when($status, fn($query, $value) => $query->where('status', $value));
 
         if ($status === 'menunggu') {
             $query->orderBy('created_at')->orderBy('id');
@@ -132,7 +132,7 @@ class LoanController extends Controller
             $request->session()->forget('loan_confirmation');
 
             return redirect()->route('peminjam.loans.create')
-                ->withErrors(['items' => 'Ketersediaan berubah sejak pengajuan ditinjau. '.implode(' ', $shortages)]);
+                ->withErrors(['items' => 'Ketersediaan berubah sejak pengajuan ditinjau. ' . implode(' ', $shortages)]);
         }
 
         try {
@@ -178,7 +178,7 @@ class LoanController extends Controller
 
         if (Carbon::parse($data['loan_date'])->addDays(Loan::MAX_DAYS)->lt(Carbon::parse($data['due_date']))) {
             throw ValidationException::withMessages([
-                'due_date' => 'Lama peminjaman maksimal '.Loan::MAX_DAYS.' hari.',
+                'due_date' => 'Lama peminjaman maksimal ' . Loan::MAX_DAYS . ' hari.',
             ]);
         }
 

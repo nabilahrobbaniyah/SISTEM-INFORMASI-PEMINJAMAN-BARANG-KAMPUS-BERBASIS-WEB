@@ -45,7 +45,7 @@ class LoanOrderingTest extends TestCase
     {
         $this->get(route('admin.loans.index', ['status' => $status]))
             ->assertOk()
-            ->assertViewHas('loans', fn ($loans) => $loans->pluck('loan_code')->all() === $expectedCodes);
+            ->assertViewHas('loans', fn($loans) => $loans->pluck('loan_code')->all() === $expectedCodes);
     }
 
     private function createLoan(User $borrower, string $code, string $status, string $loanDate, string $dueDate): Loan

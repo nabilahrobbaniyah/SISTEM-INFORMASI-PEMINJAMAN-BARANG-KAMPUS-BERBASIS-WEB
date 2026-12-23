@@ -12,13 +12,35 @@ use DateTimeImmutable;
 class AssistantParser
 {
     private const MONTH_NAMES = 'januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|'
-        .'jan|feb|mar|apr|jun|jul|agu|agt|ags|sept|sep|okt|nov|des';
+        . 'jan|feb|mar|apr|jun|jul|agu|agt|ags|sept|sep|okt|nov|des';
 
     private const MONTHS = [
-        'januari' => 1, 'jan' => 1, 'februari' => 2, 'feb' => 2, 'maret' => 3, 'mar' => 3,
-        'april' => 4, 'apr' => 4, 'mei' => 5, 'juni' => 6, 'jun' => 6, 'juli' => 7, 'jul' => 7,
-        'agustus' => 8, 'agu' => 8, 'agt' => 8, 'ags' => 8, 'september' => 9, 'sept' => 9, 'sep' => 9,
-        'oktober' => 10, 'okt' => 10, 'november' => 11, 'nov' => 11, 'desember' => 12, 'des' => 12,
+        'januari' => 1,
+        'jan' => 1,
+        'februari' => 2,
+        'feb' => 2,
+        'maret' => 3,
+        'mar' => 3,
+        'april' => 4,
+        'apr' => 4,
+        'mei' => 5,
+        'juni' => 6,
+        'jun' => 6,
+        'juli' => 7,
+        'jul' => 7,
+        'agustus' => 8,
+        'agu' => 8,
+        'agt' => 8,
+        'ags' => 8,
+        'september' => 9,
+        'sept' => 9,
+        'sep' => 9,
+        'oktober' => 10,
+        'okt' => 10,
+        'november' => 11,
+        'nov' => 11,
+        'desember' => 12,
+        'des' => 12,
     ];
 
     /** Kata umum pada nama barang yang tidak boleh dipakai untuk mencocokkan. */
@@ -53,7 +75,7 @@ class AssistantParser
         };
 
         // 2026-10-12
-        $take('/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/', fn ($m) => self::make((int) $m[1][0], (int) $m[2][0], (int) $m[3][0]));
+        $take('/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/', fn($m) => self::make((int) $m[1][0], (int) $m[2][0], (int) $m[3][0]));
 
         // 12/10/2026, 12-10-2026, 12.10.26
         $take('/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})\b/', function ($m) {
@@ -66,7 +88,7 @@ class AssistantParser
         });
 
         // 12 oktober, 12 okt 2026
-        $take('/\b(\d{1,2})\s*('.self::MONTH_NAMES.')\b\.?(?:\s*(\d{4})\b)?/', function ($m) use ($today) {
+        $take('/\b(\d{1,2})\s*(' . self::MONTH_NAMES . ')\b\.?(?:\s*(\d{4})\b)?/', function ($m) use ($today) {
             $month = self::MONTHS[$m[2][0]] ?? null;
             if (! $month) {
                 return null;
@@ -117,8 +139,8 @@ class AssistantParser
             return $today->modify("+{$offset} days");
         });
 
-        usort($hits, fn ($a, $b) => $a[0] <=> $b[0]);
-        $dates = array_map(fn ($h) => $h[1], $hits);
+        usort($hits, fn($a, $b) => $a[0] <=> $b[0]);
+        $dates = array_map(fn($h) => $h[1], $hits);
 
         // selama 3 hari
         $duration = null;
@@ -132,10 +154,10 @@ class AssistantParser
 
         if (! $found) {
             $start = $today;
-            $end = $today->modify('+'.(($duration ?? 1) - 1).' days');
+            $end = $today->modify('+' . (($duration ?? 1) - 1) . ' days');
         } elseif (count($dates) === 1) {
             $start = $dates[0];
-            $end = $duration ? $start->modify('+'.($duration - 1).' days') : $start;
+            $end = $duration ? $start->modify('+' . ($duration - 1) . ' days') : $start;
         } else {
             $start = min($dates);
             $end = max($dates);
@@ -143,8 +165,10 @@ class AssistantParser
 
         // Jumlah yang ingin dipinjam, mis. "pinjam 3 proyektor" atau "3 unit"
         $quantity = null;
-        if (preg_match('/\b(?:pinjam|meminjam|butuh|perlu|mau|ingin|bawa)\s+(\d{1,3})\b/', $text, $q)
-            || preg_match('/\b(\d{1,3})\s*(?:unit|buah|pcs|biji)\b/', $text, $q)) {
+        if (
+            preg_match('/\b(?:pinjam|meminjam|butuh|perlu|mau|ingin|bawa)\s+(\d{1,3})\b/', $text, $q)
+            || preg_match('/\b(\d{1,3})\s*(?:unit|buah|pcs|biji)\b/', $text, $q)
+        ) {
             $quantity = (int) $q[1];
         }
 
@@ -208,7 +232,7 @@ class AssistantParser
         }
 
         $top = max($scores);
-        $scores = array_filter($scores, fn ($s) => $s >= $top * 0.75);
+        $scores = array_filter($scores, fn($s) => $s >= $top * 0.75);
         arsort($scores);
 
         return array_keys($scores);
@@ -219,10 +243,12 @@ class AssistantParser
      */
     public static function intent(string $rest, bool $hasItemMatch): string
     {
-        $has = fn (array $words) => (bool) preg_match('/\b('.implode('|', $words).')/u', $rest);
+        $has = fn(array $words) => (bool) preg_match('/\b(' . implode('|', $words) . ')/u', $rest);
 
-        if ($has(['cara', 'prosedur', 'alur', 'langkah', 'syarat', 'ketentuan', 'aturan', 'bagaimana'])
-            && $has(['pinjam', 'meminjam', 'peminjaman', 'ajukan', 'mengajukan', 'kembali', 'mengembalikan', 'pengembalian'])) {
+        if (
+            $has(['cara', 'prosedur', 'alur', 'langkah', 'syarat', 'ketentuan', 'aturan', 'bagaimana'])
+            && $has(['pinjam', 'meminjam', 'peminjaman', 'ajukan', 'mengajukan', 'kembali', 'mengembalikan', 'pengembalian'])
+        ) {
             return 'procedure';
         }
 
@@ -230,8 +256,21 @@ class AssistantParser
             return 'availability';
         }
 
-        if ($has(['tersedia', 'ketersediaan', 'stok', 'sisa', 'kosong', 'available', 'bisa dipinjam', 'bisa dipakai',
-            'daftar', 'katalog', 'semua barang', 'apa saja', 'barang apa'])) {
+        if ($has([
+            'tersedia',
+            'ketersediaan',
+            'stok',
+            'sisa',
+            'kosong',
+            'available',
+            'bisa dipinjam',
+            'bisa dipakai',
+            'daftar',
+            'katalog',
+            'semua barang',
+            'apa saja',
+            'barang apa'
+        ])) {
             return 'availability';
         }
 
@@ -253,7 +292,7 @@ class AssistantParser
     {
         return array_values(array_filter(
             self::tokens($name),
-            fn ($t) => strlen($t) >= 3 && ! ctype_digit($t) && ! in_array($t, self::GENERIC_WORDS, true)
+            fn($t) => strlen($t) >= 3 && ! ctype_digit($t) && ! in_array($t, self::GENERIC_WORDS, true)
         ));
     }
 

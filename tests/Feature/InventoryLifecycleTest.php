@@ -161,7 +161,7 @@ class InventoryLifecycleTest extends TestCase
         $borrower = User::factory()->create();
         foreach ([3, 5] as $monthOffset) {
             $loan = Loan::create([
-                'loan_code' => 'PJM-RESERVE-'.$monthOffset,
+                'loan_code' => 'PJM-RESERVE-' . $monthOffset,
                 'user_id' => $borrower->id,
                 'purpose' => 'Uji jadwal yang tidak bertumpang tindih',
                 'loan_date' => now()->addMonths($monthOffset)->toDateString(),

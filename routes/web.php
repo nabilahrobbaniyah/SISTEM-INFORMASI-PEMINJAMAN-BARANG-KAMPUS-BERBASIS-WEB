@@ -128,4 +128,4 @@ Route::middleware(['auth', 'verified', 'role:admin,petugas'])->prefix('admin')->
     });
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
